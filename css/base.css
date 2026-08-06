@@ -223,3 +223,11 @@ html, body {
 @keyframes tIn { from { transform: translate(-50%, 14px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
 @keyframes tOut { to { transform: translate(-50%, -8px); opacity: 0; } }
 
+
+/* 窄屏（手机上直接点链接看）：整机等比缩到装得下。
+   .app 是写死的 390×844 加 11px 机身描边，402 的视口会切掉右边一条。 */
+@media (max-width: 460px) {
+  .board { gap: 10px; padding: 14px 8px 24px; }
+  .phone-wrap { transform: scale(.74); height: 646px; width: 304px; }
+  .board-head { gap: 14px; padding: 12px 10px; }
+}
