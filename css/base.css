@@ -1,0 +1,225 @@
+/* ===== game-island/css/base.css =====
+   设计令牌全部抄自 infidive_demo.html 现有实现，不新造一套。
+   来源：css/01-anon.css（浅色主应用）、css/character/01-anon.css（沉浸角色页）、
+        css/12-character-profile-v2-style.css、css/nv/nv.css（深度带配色）。 */
+
+:root {
+  /* 主应用（浅色） */
+  --ios-blue: #0A84FF;
+  --ios-green: #30D158;
+  --ios-yellow: #FFD60A;
+  --bg: #F7F8FA;
+  --panel: rgba(255, 255, 255, .90);
+  --text: #101114;
+  --text-2: rgba(16, 17, 20, .66);
+  --text-3: rgba(16, 17, 20, .42);
+  --hairline: rgba(20, 28, 44, .12);
+
+  /* 沉浸角色页（深色） */
+  --ink: #14121c;
+  --g-purple: #C9A0FF;
+  --g-blue: #8FC5FF;
+  --g-teal: #7FE9D4;
+  --g-yellow: #FFD66B;
+  --g-pink: #FFB3C7;
+  --grad-h: linear-gradient(90deg, var(--g-purple), var(--g-blue), var(--g-teal), var(--g-yellow), var(--g-pink));
+  --glass: rgba(255, 255, 255, .12);
+  --glass-strong: rgba(255, 255, 255, .16);
+  --glass-line: rgba(255, 255, 255, .22);
+  --accent: #8c72ff;
+  --surface: #1a1b21;
+
+  /* 几何与动效 */
+  --r-xl: 28px;
+  --r-lg: 22px;
+  --r-md: 16px;
+  --shadow: 0 16px 42px rgba(32, 48, 78, .14);
+  --ease: cubic-bezier(.32, .72, 0, 1);
+  --ease-out: cubic-bezier(.2, .85, .2, 1);
+
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font);
+  background: #0d0e12;
+  color: #f2f3f7;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- 评审台：只有切角色和切方案，页面上不放任何说明文字 ---------- */
+.board-head {
+  display: flex; align-items: center; justify-content: center; gap: 26px; flex-wrap: wrap;
+  padding: 16px 24px;
+  border-bottom: 1px solid rgba(255, 255, 255, .08);
+  background: rgba(16, 17, 22, .82);
+  position: sticky; top: 0; z-index: 60;
+  backdrop-filter: blur(20px) saturate(1.3);
+}
+
+/* 角色切换 */
+.charsw { display: flex; gap: 8px; }
+.charsw button {
+  display: flex; align-items: center; gap: 9px;
+  padding: 7px 15px 7px 7px; border-radius: 999px;
+  background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .10);
+  color: rgba(255, 255, 255, .62); font-family: var(--font); cursor: pointer;
+  transition: all .24s var(--ease);
+}
+.charsw button:hover { background: rgba(255, 255, 255, .11); }
+.charsw button.on { background: rgba(255, 255, 255, .14); border-color: var(--glass-line); color: #fff; }
+.charsw .cs-av {
+  width: 30px; height: 30px; border-radius: 50%; overflow: hidden; flex: none;
+  background: #2a2b34; position: relative;
+}
+.charsw .cs-av img { position: absolute; width: 210%; left: -55%; top: -6%; object-fit: cover; }
+.charsw .cs-txt { text-align: left; line-height: 1.2; }
+.charsw .cs-n { font-size: 13px; font-weight: 750; letter-spacing: -.1px; }
+.charsw .cs-b { font-size: 9.5px; font-weight: 700; letter-spacing: .9px; text-transform: uppercase; opacity: .55; }
+
+/* 显示开关 */
+.togs { display: flex; gap: 6px; }
+.togs button {
+  padding: 7px 13px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+  background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .10);
+  color: rgba(255, 255, 255, .58); cursor: pointer; font-family: var(--font);
+  transition: all .2s var(--ease);
+}
+.togs button.on { background: var(--accent); border-color: transparent; color: #fff; }
+
+/* ---------- 并排 ---------- */
+.board {
+  display: flex; gap: 34px; justify-content: center; align-items: flex-start;
+  padding: 26px 24px 40px; flex-wrap: wrap;
+}
+.col { display: flex; flex-direction: column; align-items: center; }
+
+/* ---------- iPhone 外框（沿用 infidive_demo 的 390×844 / r44 / 双层边框） ---------- */
+.phone-wrap { transform: scale(.82); transform-origin: top center; height: 716px; width: 336px; }
+.app {
+  width: 390px; height: 844px; border-radius: 44px; overflow: hidden; position: relative;
+  background: var(--ink); color: #f7f7f9; font-family: var(--font);
+  box-shadow: 0 0 0 10px #202126, 0 0 0 11px #34363D, 0 32px 80px rgba(0, 0, 0, .55);
+  display: flex; flex-direction: column; isolation: isolate;
+}
+.app::before {
+  content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: 124px; height: 33px; background: #000; border-radius: 0 0 22px 22px; z-index: 130;
+}
+/* 状态栏 */
+.sb {
+  position: absolute; top: 0; left: 0; right: 0; height: 58px; z-index: 120;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 27px 0; font-size: 15.5px; font-weight: 800; letter-spacing: -.35px;
+  color: #fff; pointer-events: none; text-shadow: 0 1px 3px rgba(0, 0, 0, .3);
+}
+.sb-r { display: flex; gap: 5px; align-items: center; font-size: 12px; }
+/* Home indicator */
+.hi-bar {
+  position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+  width: 134px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, .55); z-index: 125;
+}
+
+/* 页面滚动区 */
+.pg { position: absolute; inset: 0; overflow: hidden; }
+.pg-scroll { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; }
+.pg-scroll::-webkit-scrollbar { width: 0; }
+
+/* 通用返回条（方案 A / B 用：角色页内的第五态，不新增 tab） */
+.navbar {
+  position: absolute; top: 52px; left: 0; right: 0; height: 44px; z-index: 110;
+  display: flex; align-items: center; padding: 0 16px; gap: 10px;
+}
+.nb-back {
+  width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(255, 255, 255, .14); backdrop-filter: blur(14px);
+  border: 1px solid var(--glass-line); font-size: 15px; cursor: pointer;
+}
+.nb-title { font-size: 15px; font-weight: 780; letter-spacing: -.2px; }
+.nb-sub { font-size: 10px; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; opacity: .5; }
+.nb-right { margin-left: auto; display: flex; gap: 7px; align-items: center; }
+
+/* 气泡钱包 pill —— 与聊天页 #ctxToken 同一枚 */
+.bub-pill {
+  display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 999px;
+  background: rgba(255, 255, 255, .13); backdrop-filter: blur(14px);
+  border: 1px solid var(--glass-line); font-size: 12px; font-weight: 750;
+}
+
+/* 深度带 chip —— 与 nv.css 的 .nv-band-chip 同款 */
+.band-chip {
+  display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px;
+  font-size: 9.5px; font-weight: 820; letter-spacing: 1.1px; text-transform: uppercase;
+  border: 1px solid rgba(255, 255, 255, .22);
+}
+.band-sunlit   { background: linear-gradient(180deg, #7fc4f2, #2c6ea8); }
+.band-twilight { background: linear-gradient(180deg, #4b5aa8, #232a66); }
+.band-midnight { background: linear-gradient(180deg, #272a68, #12123a); }
+.band-abyss    { background: linear-gradient(180deg, #191b48, #0b0c26); }
+
+/* Dive Buddy 系统条 —— 与 nv.css 的 .nv-buddy 一致 */
+.buddy {
+  display: flex; gap: 9px; align-items: flex-start; padding: 10px 12px; border-radius: 14px;
+  background: rgba(150, 170, 215, .20); border: 1px solid rgba(170, 190, 235, .45);
+}
+.buddy-av { width: 22px; height: 22px; border-radius: 50%; background: rgba(255, 255, 255, .3); flex: none; display: grid; place-items: center; font-size: 12px; }
+.buddy-tx { font-size: 11.5px; line-height: 1.55; color: rgba(255, 255, 255, .86); }
+.buddy-tag { display: block; font-size: 8.5px; font-weight: 820; letter-spacing: 1.4px; opacity: .6; margin-bottom: 3px; }
+
+/* 气泡上浮动画 —— 与 nv.css 的 .nv-bubble 同一条 */
+@keyframes bubUp {
+  0%   { transform: translateY(0) scale(1); opacity: .9; }
+  100% { transform: translateY(-120px) scale(.4); opacity: 0; }
+}
+.bub-fx { position: absolute; font-size: 14px; pointer-events: none; animation: bubUp 1.05s var(--ease-out) forwards; z-index: 200; }
+
+/* 通用小游戏层 */
+.gm {
+  position: absolute; inset: 0; z-index: 150; display: none;
+  background: rgba(10, 10, 18, .62); backdrop-filter: blur(18px) saturate(1.2);
+}
+.gm.on { display: block; }
+.gm-sheet {
+  position: absolute; left: 0; right: 0; bottom: 0; border-radius: 26px 26px 0 0;
+  background: linear-gradient(180deg, rgba(38, 34, 58, .96), rgba(20, 18, 28, .98));
+  border-top: 1px solid var(--glass-line); padding: 14px 18px 26px;
+  max-height: 78%; overflow-y: auto; animation: gmIn .34s var(--ease);
+}
+.gm-sheet::-webkit-scrollbar { width: 0; }
+@keyframes gmIn { from { transform: translateY(60px); opacity: 0; } to { transform: none; opacity: 1; } }
+.gm-grip { width: 38px; height: 4px; border-radius: 3px; background: rgba(255, 255, 255, .26); margin: 0 auto 13px; }
+.gm-kicker { font-size: 9px; font-weight: 820; letter-spacing: 1.7px; text-transform: uppercase; color: rgba(255, 255, 255, .44); }
+.gm-title { font-size: 19px; font-weight: 840; letter-spacing: -.3px; margin: 5px 0 6px; }
+.gm-blurb { font-size: 12.5px; line-height: 1.6; color: rgba(255, 255, 255, .64); }
+.gm-body { margin-top: 15px; }
+.gm-row { display: flex; gap: 9px; margin-top: 15px; }
+.gm-btn {
+  flex: 1; padding: 12px; border-radius: 15px; border: 1px solid var(--glass-line);
+  background: rgba(255, 255, 255, .10); color: #fff; font-family: var(--font);
+  font-size: 13px; font-weight: 760; cursor: pointer; transition: all .2s var(--ease);
+}
+.gm-btn:hover { background: rgba(255, 255, 255, .17); }
+.gm-btn.pri { background: var(--grad-h); color: #17141f; border-color: transparent; font-weight: 820; }
+.gm-btn.pri:hover { filter: brightness(1.08); }
+.gm-say {
+  margin-top: 13px; font-size: 12.5px; line-height: 1.62; color: rgba(255, 255, 255, .84);
+  padding: 11px 13px; border-radius: 14px; background: rgba(255, 255, 255, .07);
+  border: 1px solid rgba(255, 255, 255, .10);
+}
+.gm-say em { color: rgba(255, 255, 255, .52); font-style: italic; }
+
+/* 结算飘条 */
+.toast {
+  position: absolute; left: 50%; bottom: 108px; transform: translateX(-50%);
+  padding: 9px 16px; border-radius: 999px; background: rgba(255, 255, 255, .16);
+  backdrop-filter: blur(16px); border: 1px solid var(--glass-line);
+  font-size: 12px; font-weight: 740; z-index: 210; white-space: nowrap;
+  animation: tIn .3s var(--ease), tOut .4s var(--ease) 2.1s forwards;
+}
+@keyframes tIn { from { transform: translate(-50%, 14px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+@keyframes tOut { to { transform: translate(-50%, -8px); opacity: 0; } }
+

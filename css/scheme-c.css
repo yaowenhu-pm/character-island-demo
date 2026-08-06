@@ -1,0 +1,339 @@
+/* ===== game-island/css/scheme-c.css =====
+   方案 C · 群岛卡片 ARCHIPELAGO
+
+   这一版故意不画世界。整页只用 iOS 原生排版语汇：large title、section header、
+   横滑 row、分组列表、chevron、毛玻璃 tab bar。所有视觉都来自数据字段本身
+   （palette 出渐变、terrain 出剪影水印、art 出头像），没有一处需要单独作画。
+   命名一律 sc- 前缀，避免与方案 A / B 撞车。 */
+
+.sc-root {
+  --sc-pad: 18px;                              /* 全页统一横向内边距 */
+  --sc-hair: rgba(255, 255, 255, .08);         /* iOS hairline */
+  --sc-tab-h: 78px;                            /* tab bar + home indicator 高度 */
+  background: var(--ink);
+}
+
+/* 页面底色：顶部渗一点当前岛的主色，其余全是中性深灰，克制 */
+.sc-bg {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(120% 46% at 50% -8%, var(--sc-accent, #8c72ff) 0%, transparent 62%),
+    linear-gradient(180deg, #17171f, #101015 44%, #0e0e13);
+  opacity: 1;
+}
+.sc-bg::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(14, 14, 19, .30), rgba(14, 14, 19, .78) 34%, #0e0e13 62%);
+}
+
+/* ---------- 1. 导航条：状态栏 + 44px nav bar，滚动后落下毛玻璃与 hairline ---------- */
+.sc-nav {
+  position: absolute; top: 0; left: 0; right: 0; height: 102px; z-index: 100;
+  padding: 58px var(--sc-pad) 0;
+  display: flex; align-items: center; gap: 10px;
+  pointer-events: none;
+  transition: background .26s var(--ease), backdrop-filter .26s var(--ease);
+}
+.sc-nav::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+  background: var(--sc-hair); opacity: 0; transition: opacity .22s var(--ease);
+}
+.sc-nav.on {
+  background: rgba(16, 16, 21, .72);
+  backdrop-filter: blur(22px) saturate(1.6);
+  -webkit-backdrop-filter: blur(22px) saturate(1.6);
+}
+.sc-nav.on::after { opacity: 1; }
+
+/* 收缩后的小标题：iOS 里它是淡入 + 轻微上推 */
+.sc-nav-t {
+  font-size: 16px; font-weight: 800; letter-spacing: -.2px;
+  opacity: 0; transform: translateY(5px);
+  transition: opacity .22s var(--ease), transform .22s var(--ease);
+}
+.sc-nav.on .sc-nav-t { opacity: 1; transform: none; }
+.sc-nav .bub-pill { margin-left: auto; pointer-events: auto; cursor: pointer; }
+
+/* ---------- 滚动区 ---------- */
+.sc-scroll {
+  padding: 102px 0 calc(var(--sc-tab-h) + 18px);
+}
+
+/* ---------- large title ---------- */
+.sc-large {
+  padding: 6px var(--sc-pad) 14px;
+}
+.sc-large h1 {
+  margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -.9px; line-height: 1.08;
+}
+.sc-large p {
+  margin: 6px 0 0; font-size: 13px; line-height: 1.5; color: rgba(255, 255, 255, .46);
+}
+
+/* ---------- 2. Hero 卡 ---------- */
+.sc-hero {
+  position: relative; margin: 0 var(--sc-pad); border-radius: var(--r-xl);
+  overflow: hidden; isolation: isolate; cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, .10);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .38);
+  transition: transform .22s var(--ease);
+}
+.sc-hero:active { transform: scale(.985); }
+.sc-hero-bg { position: absolute; inset: 0; }
+/* 地形剪影只当水印，6% 透明度，不当插画用 */
+.sc-hero-terr { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .06; }
+.sc-hero-terr path { fill: #fff; }
+.sc-hero-art {
+  position: absolute; right: -14px; bottom: 0; height: 150px; width: auto;
+  object-fit: contain; object-position: bottom;
+  -webkit-mask-image: linear-gradient(180deg, #000 56%, rgba(0, 0, 0, .25) 88%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 56%, rgba(0, 0, 0, .25) 88%, transparent 100%);
+  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, .34));
+  pointer-events: none;
+}
+.sc-hero-in { position: relative; padding: 15px 16px 14px; width: 66%; }
+.sc-hero-top { display: flex; align-items: center; gap: 7px; margin-bottom: 8px; }
+.sc-hero-meta {
+  font-size: 10.5px; font-weight: 780; letter-spacing: .5px;
+  color: rgba(255, 255, 255, .74);
+}
+.sc-hero-n {
+  font-size: 21px; font-weight: 820; letter-spacing: -.5px; line-height: 1.14;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, .3);
+}
+.sc-hero-zh {
+  font-size: 11.5px; font-weight: 640; color: rgba(255, 255, 255, .62); margin-top: 2px;
+}
+.sc-hero-line {
+  font-size: 12px; line-height: 1.55; color: rgba(255, 255, 255, .80);
+  margin-top: 9px; min-height: 37px;
+}
+/* 卡底等级进度 */
+.sc-prog-row {
+  position: relative; padding: 0 16px 14px; display: flex; align-items: center; gap: 9px;
+}
+.sc-prog {
+  flex: 1; height: 4px; border-radius: 3px; background: rgba(255, 255, 255, .20); overflow: hidden;
+}
+.sc-prog i {
+  display: block; height: 100%; border-radius: 3px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, .82), #fff);
+  transition: width .5s var(--ease);
+}
+.sc-prog-t {
+  font-size: 10px; font-weight: 800; letter-spacing: .5px; white-space: nowrap;
+  color: rgba(255, 255, 255, .70);
+}
+
+/* ---------- Dive Buddy 条 ---------- */
+.sc-buddy { margin: 12px var(--sc-pad) 0; }
+
+/* ---------- section header ---------- */
+.sc-sec { margin-top: 26px; }
+.sc-sechead {
+  display: flex; align-items: baseline; gap: 8px;
+  padding: 0 var(--sc-pad) 9px;
+}
+.sc-sechead-t {
+  font-size: 13px; font-weight: 820; letter-spacing: 1.1px; text-transform: uppercase;
+  color: rgba(255, 255, 255, .52);
+}
+.sc-sechead-sub {
+  font-size: 11.5px; font-weight: 640; letter-spacing: 0; color: rgba(255, 255, 255, .34);
+}
+.sc-seeall {
+  margin-left: auto; background: none; border: 0; padding: 0; cursor: pointer;
+  font-family: var(--font); font-size: 13px; font-weight: 640; color: var(--ios-blue);
+  display: inline-flex; align-items: center; gap: 3px;
+}
+.sc-seeall .sc-chev { opacity: .9; }
+
+/* chevron：统一用一个 CSS 画的角标，不用字符 */
+.sc-chev {
+  width: 7px; height: 7px; flex: none; display: inline-block;
+  border-right: 1.8px solid currentColor; border-top: 1.8px solid currentColor;
+  transform: rotate(45deg); opacity: .38;
+}
+
+/* ---------- 横滑轨道 ---------- */
+.sc-hs {
+  display: flex; gap: 11px; overflow-x: auto; overflow-y: hidden;
+  padding: 2px var(--sc-pad) 4px;
+  scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
+}
+.sc-hs::-webkit-scrollbar { height: 0; }
+.sc-hs > * { scroll-snap-align: start; flex: none; }
+
+/* ---------- 3. Today on the island：三张玩法卡 ---------- */
+.sc-gcard {
+  width: 214px; border-radius: var(--r-lg); padding: 13px 13px 12px;
+  background: rgba(255, 255, 255, .055);
+  border: 1px solid rgba(255, 255, 255, .09);
+  display: flex; flex-direction: column;
+}
+.sc-eng {
+  display: inline-flex; align-self: flex-start; align-items: center;
+  padding: 3px 8px; border-radius: 999px; font-size: 9.5px; font-weight: 820;
+  letter-spacing: .8px; background: rgba(143, 197, 255, .15); color: var(--g-blue);
+}
+.sc-gname { font-size: 15.5px; font-weight: 800; letter-spacing: -.3px; margin-top: 9px; }
+.sc-gzh { font-size: 11px; font-weight: 620; color: rgba(255, 255, 255, .46); margin-top: 2px; }
+.sc-gmeta {
+  font-size: 10.5px; font-weight: 760; letter-spacing: .3px;
+  color: rgba(255, 255, 255, .60); margin-top: 7px;
+}
+.sc-gblurb {
+  font-size: 11.5px; line-height: 1.55; color: rgba(255, 255, 255, .56);
+  margin-top: 7px; flex: 1;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.sc-play {
+  margin-top: 11px; width: 100%; padding: 8px; border-radius: 999px; border: 0;
+  background: var(--ios-blue); color: #fff; cursor: pointer;
+  font-family: var(--font); font-size: 13px; font-weight: 780; letter-spacing: -.1px;
+  transition: filter .18s var(--ease), transform .18s var(--ease);
+}
+.sc-play:hover { filter: brightness(1.1); }
+.sc-play:active { transform: scale(.97); }
+
+/* ---------- 4. Codex 图鉴：12 只圆片 ---------- */
+.sc-cre { width: 58px; text-align: center; cursor: pointer; }
+.sc-cre-o {
+  width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 24px; line-height: 1; position: relative;
+  background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .10);
+  transition: transform .2s var(--ease);
+}
+.sc-cre:active .sc-cre-o { transform: scale(.93); }
+.sc-cre.on .sc-cre-o {
+  background: linear-gradient(160deg, rgba(255, 255, 255, .17), rgba(255, 255, 255, .05));
+  border-color: rgba(255, 255, 255, .26);
+  box-shadow: 0 5px 16px rgba(0, 0, 0, .28);
+}
+.sc-cre.off .sc-cre-o { background: rgba(255, 255, 255, .035); }
+.sc-cre.off .sc-cre-g { filter: grayscale(1) brightness(.35); opacity: .5; }
+.sc-lock {
+  position: absolute; right: -1px; bottom: -1px; width: 19px; height: 19px;
+  border-radius: 50%; background: #22222b; border: 1px solid rgba(255, 255, 255, .12);
+  display: grid; place-items: center;
+}
+.sc-lock svg { width: 9px; height: 9px; stroke: rgba(255, 255, 255, .5); fill: none; stroke-width: 1.9; }
+.sc-cre-l {
+  font-size: 9px; font-weight: 740; line-height: 1.25; margin-top: 6px;
+  color: rgba(255, 255, 255, .30); word-break: break-word;
+}
+.sc-cre.on .sc-cre-l { color: rgba(255, 255, 255, .74); }
+.sc-cre-foot {
+  padding: 9px var(--sc-pad) 0; font-size: 11.5px; color: rgba(255, 255, 255, .38);
+}
+
+/* ---------- 5/7. iOS 分组列表 ---------- */
+.sc-group {
+  margin: 0 var(--sc-pad); border-radius: var(--r-lg); overflow: hidden;
+  background: rgba(255, 255, 255, .055);
+  border: 1px solid rgba(255, 255, 255, .08);
+}
+.sc-row {
+  display: flex; align-items: center; gap: 11px; min-height: 52px;
+  padding: 9px 13px; cursor: pointer; position: relative;
+  transition: background .16s var(--ease);
+}
+.sc-row + .sc-row::before {
+  content: ''; position: absolute; left: 13px; right: 0; top: 0; height: 1px;
+  background: var(--sc-hair);
+}
+.sc-row:hover { background: rgba(255, 255, 255, .04); }
+.sc-row.mute { cursor: default; }
+.sc-row.mute:hover { background: none; }
+.sc-row-g {
+  width: 32px; height: 32px; border-radius: 9px; flex: none; display: grid; place-items: center;
+  font-size: 15px; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .09);
+}
+.sc-row-b { flex: 1; min-width: 0; }
+.sc-row-t {
+  font-size: 14px; font-weight: 660; letter-spacing: -.2px; line-height: 1.3;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.sc-row-s {
+  font-size: 11px; font-weight: 600; color: rgba(255, 255, 255, .40); margin-top: 2px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.sc-row-a {
+  font-size: 12.5px; font-weight: 640; color: rgba(255, 255, 255, .42); flex: none;
+}
+
+/* Other islands 的圆头像：立绘是全身 PNG，按 charsw 那套偏移取脸 */
+.sc-av {
+  width: 40px; height: 40px; border-radius: 50%; overflow: hidden; flex: none;
+  background: #26262f; position: relative; border: 1px solid rgba(255, 255, 255, .10);
+}
+.sc-av img { position: absolute; width: 212%; left: -56%; top: -5%; }
+
+/* 占位行：暗示上千座岛时这一版只是列表变长 */
+.sc-ghost .sc-row-t { color: rgba(255, 255, 255, .34); font-weight: 600; }
+.sc-ghost-o {
+  width: 40px; height: 40px; border-radius: 50%; flex: none;
+  background: rgba(255, 255, 255, .045);
+  border: 1px dashed rgba(255, 255, 255, .14);
+  display: grid; place-items: center;
+}
+.sc-ghost-o i {
+  width: 4px; height: 4px; border-radius: 50%; background: rgba(255, 255, 255, .34);
+  box-shadow: 8px 0 0 rgba(255, 255, 255, .22), -8px 0 0 rgba(255, 255, 255, .22);
+  animation: scPulse 1.7s var(--ease) infinite;
+}
+@keyframes scPulse { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+
+/* ---------- 6. Landmarks 2×2 ---------- */
+.sc-grid {
+  margin: 0 var(--sc-pad); display: grid; grid-template-columns: 1fr 1fr; gap: 9px;
+}
+.sc-lm {
+  border-radius: var(--r-md); padding: 11px 12px 10px; cursor: pointer;
+  background: rgba(255, 255, 255, .055); border: 1px solid rgba(255, 255, 255, .08);
+  transition: background .16s var(--ease), transform .18s var(--ease);
+}
+.sc-lm:hover { background: rgba(255, 255, 255, .085); }
+.sc-lm:active { transform: scale(.975); }
+.sc-lm.mute { cursor: default; opacity: .74; }
+.sc-lm.mute:hover { background: rgba(255, 255, 255, .055); }
+.sc-lm.mute:active { transform: none; }
+.sc-lm-e { font-size: 18px; line-height: 1; }
+.sc-lm-t { font-size: 13px; font-weight: 720; letter-spacing: -.15px; margin-top: 8px; }
+.sc-lm-z { font-size: 10.5px; font-weight: 600; color: rgba(255, 255, 255, .42); margin-top: 2px; }
+.sc-lm-n {
+  font-size: 10.5px; line-height: 1.45; color: rgba(255, 255, 255, .34); margin-top: 6px;
+}
+.sc-lm-p {
+  margin-top: 7px; font-size: 10.5px; font-weight: 780; color: var(--ios-blue);
+  display: inline-flex; align-items: center; gap: 3px;
+}
+.sc-lm-p .sc-chev { opacity: .85; width: 5px; height: 5px; border-width: 1.6px; }
+
+/* ---------- 8. 四 tab 底栏 ---------- */
+.sc-tabbar {
+  position: absolute; left: 0; right: 0; bottom: 0; height: var(--sc-tab-h); z-index: 110;
+  display: flex; align-items: flex-start; padding: 7px 6px 0;
+  background: rgba(16, 16, 21, .74);
+  backdrop-filter: blur(24px) saturate(1.7);
+  -webkit-backdrop-filter: blur(24px) saturate(1.7);
+  border-top: 1px solid rgba(255, 255, 255, .09);
+}
+.sc-tab {
+  flex: 1; position: relative; background: none; border: 0; padding: 3px 0 0; cursor: pointer;
+  font-family: var(--font); color: rgba(255, 255, 255, .40);
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  transition: color .18s var(--ease);
+}
+.sc-tab svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.sc-tab span { font-size: 10px; font-weight: 640; letter-spacing: -.1px; }
+.sc-tab:hover { color: rgba(255, 255, 255, .62); }
+.sc-tab.on { color: var(--ios-blue); }
+.sc-tab.on svg { stroke-width: 2.2; }
+/* 新增 tab 的角标：让“多了一个 tab”这件事一眼可见 */
+.sc-tab-new {
+  position: absolute; top: 0; left: 50%; margin-left: 9px;
+  font-style: normal; padding: 1px 5px; border-radius: 999px;
+  font-size: 7.5px; font-weight: 850; line-height: 1.5;
+  letter-spacing: .7px; background: var(--ios-blue); color: #fff;
+}

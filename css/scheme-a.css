@@ -1,0 +1,202 @@
+/* ===== game-island/css/scheme-a.css =====
+   方案 A · 等距走动岛（ISOMETRIC · WALKABLE）
+
+   这一版的场景整个交给一块 canvas，CSS 只负责盖在上面的 HUD。
+   约定：
+   - 所有 class 一律 sa- 前缀，避免与方案 B / C / D 冲突。
+   - 角色相关的颜色由 JS 写在 .sa-root 上（--sa-accent / --sa-warm），
+     来源是 island.island.palette，CSS 里不写死任何角色色。
+   - 手机画布固定 390×844，纵向位置直接用 px。
+
+   页面上不放任何解释性文字：操作提示、可走格数、占岛域这类统计都撤了，
+   留下的都是界面本身（返回 / 岛名 / 深度带 / 气泡 / 小地图 / 摇杆）。
+
+   纵向分层（自上而下）：
+     0     刘海 / 状态栏（base.css）
+     52    .navbar（岛名 / 深度带 / 气泡钱包）
+     104   .sa-mini 小地图（右上）
+     642   .sa-bar 道具交互条 / .sa-buddy 角色文案条（几秒后淡出）
+     706   .sa-joy 虚拟摇杆（左下）
+     800   .sa-readout 帧率读数（右下，做得很淡）
+     844   底
+
+   z 轴：canvas 1 / HUD 2（HUD 内部再用 base.css 的 navbar 层级）。
+        小游戏层 .gm 在 .app 上是 150，始终盖在这一切之上。
+*/
+
+/* ---------------- 根容器 ---------------- */
+.sa-root {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  font-family: var(--font);
+  color: #fff;
+  background: #0b0d18;
+}
+
+/* 世界画布：铺满整个 .app，内部按 dpr 放大 */
+.sa-cv {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+/* HUD 层：默认不吃指针，只有需要交互的元素单独打开 */
+.sa-hud {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.sa-hud .navbar {
+  text-shadow: 0 1px 8px rgba(0, 0, 0, .5);
+}
+.sa-hud .nb-back { pointer-events: auto; }
+
+/* 顶部压光罩：保证白字在任何天色下都读得清 */
+.sa-hud::before {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 172px;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(6, 8, 18, .55) 0%, rgba(6, 8, 18, .20) 56%, rgba(6, 8, 18, 0) 100%);
+}
+
+/* ---------------- 顶栏 ---------------- */
+.sa-title { line-height: 1.15; }
+
+/* ---------------- 小地图：最能说明“这是一片空间” ---------------- */
+.sa-mini {
+  position: absolute;
+  top: 104px; right: 14px;
+  width: 84px; height: 84px;
+  border-radius: 16px;
+  background: rgba(10, 14, 28, .40);
+  border: 1px solid rgba(255, 255, 255, .20);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .32);
+}
+
+/* ---------------- 帧率读数：留着看性能，但压到几乎不打扰画面 ---------------- */
+.sa-readout {
+  position: absolute;
+  right: 16px; bottom: 44px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .6px;
+  color: #fff;
+  opacity: .28;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------- 虚拟摇杆 ---------------- */
+.sa-joy {
+  position: absolute;
+  left: 22px; bottom: 40px;
+  width: 108px; height: 108px;
+  border-radius: 50%;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+  background: radial-gradient(circle at 50% 42%, rgba(255, 255, 255, .16), rgba(255, 255, 255, .06) 62%, rgba(255, 255, 255, .03));
+  border: 1px solid rgba(255, 255, 255, .22);
+  backdrop-filter: blur(8px);
+  transition: opacity .2s var(--ease), border-color .2s var(--ease);
+  opacity: .82;
+}
+.sa-joy.on { opacity: 1; cursor: grabbing; border-color: rgba(255, 255, 255, .42); }
+.sa-joy-knob {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 46px; height: 46px;
+  margin: -23px 0 0 -23px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .60), rgba(255, 255, 255, .30));
+  border: 1px solid rgba(255, 255, 255, .60);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .34);
+  pointer-events: none;
+}
+/* ---------------- Dive Buddy 文案条：几秒后（或一开始走）就淡出 ---------------- */
+.sa-buddy {
+  position: absolute;
+  left: 16px; right: 16px; bottom: 164px;
+  backdrop-filter: blur(14px);
+  transition: opacity .5s var(--ease), transform .5s var(--ease);
+}
+.sa-buddy.off {
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+}
+
+/* ---------------- 道具交互条：走到 2.2 格内才弹出来 ---------------- */
+.sa-bar {
+  position: absolute;
+  left: 16px; right: 16px; bottom: 164px;
+  display: flex; align-items: center; gap: 11px;
+  padding: 11px 12px;
+  border-radius: 18px;
+  background: rgba(18, 20, 34, .70);
+  border: 1px solid var(--glass-line);
+  backdrop-filter: blur(18px) saturate(1.2);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .38);
+  opacity: 0;
+  transform: translateY(14px) scale(.97);
+  pointer-events: none;
+  transition: opacity .24s var(--ease-out), transform .24s var(--ease-out);
+}
+.sa-bar.on {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.sa-bar-e {
+  flex: none;
+  width: 38px; height: 38px;
+  border-radius: 12px;
+  display: grid; place-items: center;
+  font-size: 19px;
+  background: rgba(255, 255, 255, .10);
+  border: 1px solid rgba(255, 255, 255, .16);
+}
+.sa-bar-t { flex: 1; min-width: 0; line-height: 1.3; }
+.sa-bar-t b {
+  display: block;
+  font-size: 13px; font-weight: 790; letter-spacing: -.1px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.sa-bar-t span {
+  display: block;
+  font-size: 10.5px;
+  color: rgba(255, 255, 255, .58);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.sa-bar-go {
+  flex: none;
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: none;
+  font-family: var(--font);
+  font-size: 12.5px; font-weight: 830;
+  color: #17141f;
+  cursor: pointer;
+  background: linear-gradient(135deg, var(--sa-warm, #FFD66B), var(--sa-accent, #C9A0FF));
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .30);
+  transition: filter .2s var(--ease), transform .12s var(--ease);
+}
+.sa-bar-go:hover { filter: brightness(1.08); }
+.sa-bar-go:active { transform: scale(.95); }
+.sa-bar-note {
+  flex: none;
+  max-width: 130px;
+  font-size: 10.5px;
+  line-height: 1.4;
+  text-align: right;
+  color: rgba(255, 255, 255, .48);
+}

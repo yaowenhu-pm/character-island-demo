@@ -1,0 +1,249 @@
+/* ===== game-island/css/scheme-d.css =====
+   方案 D · 3D 走动岛（LOW-POLY 3D · WALKABLE）
+
+   这一版几乎所有像素都在 canvas 里画（软件 3D 渲染器，零外部依赖），
+   CSS 只负责盖在上面的那层 HUD：导航条、小地图、摇杆、交互条、读数。
+   所以这份样式表比 A/B/C 都短 —— 成本不在样式里，在 scheme-d.js 的渲染循环里。
+
+   令牌全部取自 base.css，不新造一套。类名一律 sd- 前缀。 */
+
+/* ---------- 根容器与画布 ---------- */
+.sd-root {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #0a0c14;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.sd-cv {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 390px;
+  height: 844px;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+.sd-cv.sd-grab { cursor: grabbing; }
+
+/* ---------- 顶部：岛名下面那一行天气 ---------- */
+.sd-subrow {
+  position: absolute;
+  top: 98px;
+  left: 18px;
+  right: 112px;
+  z-index: 108;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  pointer-events: none;
+}
+.sd-weather {
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, .62);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .55);
+}
+/* ---------- 右上角小地图 ---------- */
+.sd-map {
+  position: absolute;
+  top: 100px;
+  right: 14px;
+  width: 84px;
+  z-index: 108;
+  pointer-events: none;
+}
+.sd-map canvas {
+  display: block;
+  width: 84px;
+  height: 84px;
+  border-radius: 15px;
+  background: rgba(10, 14, 26, .46);
+  border: 1px solid var(--glass-line);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .38);
+}
+/* ---------- 角色头顶那句话 ---------- */
+.sd-say {
+  position: absolute;
+  z-index: 106;
+  transform: translate(-50%, -100%);
+  max-width: 208px;
+  padding: 8px 11px;
+  border-radius: 14px 14px 14px 4px;
+  background: rgba(18, 16, 30, .78);
+  border: 1px solid var(--glass-line);
+  backdrop-filter: blur(12px);
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, .92);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .3s var(--ease);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .40);
+}
+.sd-say.sd-on { opacity: 1; }
+.sd-say b {
+  display: block;
+  font-size: 8.5px;
+  font-weight: 820;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  opacity: .5;
+  margin-bottom: 3px;
+}
+
+/* ---------- Dive Buddy 一句话（几秒后自动淡出，也可被走动/转视角提前打断）
+   操作提示 chip 已整组删掉：产品方要的是直接能玩的 demo，不是说明书 ---------- */
+.sd-hint {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 186px;
+  z-index: 104;
+  pointer-events: none;
+  transition: opacity .55s var(--ease), transform .55s var(--ease);
+}
+.sd-hint.sd-out {
+  opacity: 0;
+  transform: translateY(10px);
+}
+/* ---------- 走近道具才弹出来的交互条 ---------- */
+.sd-act {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 30px;
+  z-index: 112;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 12px;
+  border-radius: 18px;
+  background: rgba(20, 18, 32, .72);
+  border: 1px solid var(--glass-line);
+  backdrop-filter: blur(18px) saturate(1.25);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .42);
+  opacity: 0;
+  transform: translateY(16px);
+  pointer-events: none;
+  transition: opacity .26s var(--ease), transform .26s var(--ease);
+}
+.sd-act.sd-on {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.sd-act-em {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  background: rgba(255, 255, 255, .10);
+  border: 1px solid rgba(255, 255, 255, .14);
+}
+.sd-act-tx { min-width: 0; flex: 1; }
+.sd-act-t {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -.1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sd-act-s {
+  margin-top: 2px;
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, .56);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sd-act-btn {
+  flex: none;
+  padding: 9px 16px;
+  border-radius: 13px;
+  border: 0;
+  background: var(--grad-h);
+  color: #17141f;
+  font-family: var(--font);
+  font-size: 12.5px;
+  font-weight: 840;
+  cursor: pointer;
+  transition: filter .2s var(--ease);
+}
+.sd-act-btn:hover { filter: brightness(1.09); }
+.sd-act-btn[disabled] {
+  background: rgba(255, 255, 255, .10);
+  color: rgba(255, 255, 255, .48);
+  cursor: default;
+  font-weight: 720;
+}
+
+/* ---------- 左下角虚拟摇杆 ---------- */
+.sd-stick {
+  position: absolute;
+  left: 22px;
+  bottom: 100px;
+  width: 108px;
+  height: 108px;
+  z-index: 112;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 42%, rgba(255, 255, 255, .13), rgba(255, 255, 255, .045) 68%);
+  border: 1px solid rgba(255, 255, 255, .17);
+  backdrop-filter: blur(10px);
+  touch-action: none;
+  cursor: pointer;
+  transition: opacity .3s var(--ease);
+  opacity: .74;
+}
+.sd-stick:hover, .sd-stick.sd-live { opacity: 1; }
+.sd-stick::after {
+  content: '';
+  position: absolute;
+  inset: 26px;
+  border-radius: 50%;
+  border: 1px dashed rgba(255, 255, 255, .13);
+}
+.sd-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .30);
+  border: 1px solid rgba(255, 255, 255, .40);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .34);
+  pointer-events: none;
+}
+
+/* ---------- 右下角读数：只剩帧率一个数 ----------
+   软件 3D 跑到多少帧，是“这套东西上 iOS 要另请一套技术栈”这个结论的底数，
+   所以它常驻；但产品方要的是能玩的 demo 不是仪表盘，
+   面数/耗时/“帧率上限 30”这些解释性文字都撤了，只留 xx fps，压到最小最淡。 */
+.sd-perf {
+  position: absolute;
+  right: 16px;
+  bottom: 106px;
+  z-index: 110;
+  text-align: right;
+  pointer-events: none;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #fff;
+  opacity: .28;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .55);
+  white-space: nowrap;
+}
