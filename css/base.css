@@ -51,7 +51,7 @@ html, body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* ---------- 评审台：只有切角色和切方案，页面上不放任何说明文字 ---------- */
+/* ---------- 评审台：只有切角色和切方案 ---------- */
 .board-head {
   display: flex; align-items: center; justify-content: center; gap: 26px; flex-wrap: wrap;
   padding: 16px 24px;
@@ -82,14 +82,14 @@ html, body {
 .charsw .cs-b { font-size: 9.5px; font-weight: 700; letter-spacing: .9px; text-transform: uppercase; opacity: .55; }
 
 /* 显示开关 */
-.togs { display: flex; gap: 6px; }
-.togs button {
+.togs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.togs button, #reset-schemes {
   padding: 7px 13px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
   background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .10);
   color: rgba(255, 255, 255, .58); cursor: pointer; font-family: var(--font);
   transition: all .2s var(--ease);
 }
-.togs button.on { background: var(--accent); border-color: transparent; color: #fff; }
+.togs button.on, #reset-schemes { background: var(--accent); border-color: transparent; color: #fff; }
 
 /* ---------- 并排 ---------- */
 .board {

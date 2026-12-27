@@ -1,5 +1,5 @@
 /* ===== game-island/js/shell.js =====
-   评审台外壳：切角色 + 切方案，页面上不写任何说明文字，只展示 demo。
+   评审台外壳：切角色 + 切方案，隐藏全部方案时提供恢复入口。
 
    方案渲染器的契约（scheme-*.js 各注册一个）：
      GI.SCHEMES.push({
@@ -34,14 +34,18 @@
     var b = document.createElement('button');
     b.dataset.s = S.id;
     b.textContent = S.id.toUpperCase() + ' ' + S.name;
-    if (visible[S.id]) b.classList.add('on');
     b.onclick = function () {
       visible[S.id] = !visible[S.id];
-      b.classList.toggle('on', visible[S.id]);
       sync();
     };
     togs.appendChild(b);
   });
+
+  document.getElementById('reset-schemes').onclick = function () {
+    GI.SCHEMES.forEach(function (S) { visible[S.id] = S.kind === 'walk'; });
+    sync();
+    togs.querySelector('.on').focus();
+  };
 
   /* ---------- 建栏 ---------- */
   var board = document.getElementById('board');
@@ -62,6 +66,11 @@
   /* ---------- 渲染 ---------- */
   function sync() {
     var isl = GI.byId(cur);
+    togs.querySelectorAll('button').forEach(function (b) {
+      b.classList.toggle('on', visible[b.dataset.s]);
+      b.setAttribute('aria-pressed', String(visible[b.dataset.s]));
+    });
+    document.getElementById('empty-schemes').hidden = GI.SCHEMES.some(function (S) { return visible[S.id]; });
     sw.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.id === cur); });
     GI.SCHEMES.forEach(function (S) {
       var p = phones[S.id];
